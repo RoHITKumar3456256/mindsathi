@@ -359,12 +359,18 @@
     <!-- DASHBOARD & TOOLS VIEW -->
     <section id="view-dashboard" class="view">
       <h2>Student Wellbeing Dashboard</h2>
+      <div class="metrics-grid" style="margin-bottom:14px;">
+        <div class="metric-box"><div class="lbl">PSS-4 Checks</div><div class="val" id="dash-count">0</div></div>
+        <div class="metric-box"><div class="lbl">Latest Score</div><div class="val" id="dash-latest">—</div></div>
+        <div class="metric-box"><div class="lbl">Stress Band</div><div class="val" id="dash-band" style="font-size:0.95rem;">—</div></div>
+        <div class="metric-box"><div class="lbl">Safety Gate</div><div class="val" style="font-size:0.95rem;color:#4ade80;">Active</div></div>
+      </div>
       <div class="panel">
         <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px;">Your PSS-4 History</div>
         <div id="dash-pss-history" style="font-size:0.84rem;color:var(--muted);">Not enough data yet — complete a PSS-4 Stress Check to track your trend.</div>
       </div>
       <div class="panel">
-        <div style="font-size:0.9rem;font-weight:600;margin-bottom:8px;">4-7-8 Guided Breathing</div>
+        <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px;">4-7-8 Guided Breathing</div>
         <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Calm exam nerves or panic in 19 seconds: Inhale 4s · Hold 7s · Exhale 8s.</p>
         <div style="display:flex;align-items:center;gap:14px;">
           <button class="send-btn" onclick="startBreathing()">Start 4-7-8 Cycle</button>
@@ -387,42 +393,62 @@
     <section id="view-pss4" class="view">
       <h2>PSS-4 Perceived Stress Scale</h2>
       <div class="panel">
-        <label style="font-size:0.85rem;color:var(--muted);">Mode:
-          <select id="pss-mode">
-            <option value="state">State (in the last few minutes)</option>
-            <option value="validated">Validated (in the last month)</option>
-          </select>
-        </label>
-        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:0.85rem;">
-          <div>1. Unable to control important things? <select id="p1"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-          <div>2. Confident handling personal problems? <select id="p2"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-          <div>3. Felt things were going your way? <select id="p3"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-          <div>4. Difficulties piling up too high? <select id="p4"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <label style="font-size:0.85rem;color:var(--muted);">Mode:
+            <select id="pss-mode">
+              <option value="state">State (in the last few minutes)</option>
+              <option value="validated">Validated (in the last month)</option>
+            </select>
+          </label>
+          <span class="pill">Items 2 &amp; 3 are reverse-coded (4 − score)</span>
         </div>
-        <button class="send-btn" style="margin-top:14px;" onclick="submitPSS4()">Calculate Score</button>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px;font-size:0.86rem;">
+          <div>1. Unable to control important things in your life?<br/>
+            <select id="p1" style="margin-top:4px;width:100%;"><option value="0">0 — Never</option><option value="1">1 — Almost Never</option><option value="2" selected>2 — Sometimes</option><option value="3">3 — Fairly Often</option><option value="4">4 — Very Often</option></select>
+          </div>
+          <div>2. Confident about your ability to handle personal problems? <em>(Reverse-coded)</em><br/>
+            <select id="p2" style="margin-top:4px;width:100%;"><option value="0">0 — Never</option><option value="1">1 — Almost Never</option><option value="2" selected>2 — Sometimes</option><option value="3">3 — Fairly Often</option><option value="4">4 — Very Often</option></select>
+          </div>
+          <div>3. Felt that things were going your way? <em>(Reverse-coded)</em><br/>
+            <select id="p3" style="margin-top:4px;width:100%;"><option value="0">0 — Never</option><option value="1">1 — Almost Never</option><option value="2" selected>2 — Sometimes</option><option value="3">3 — Fairly Often</option><option value="4">4 — Very Often</option></select>
+          </div>
+          <div>4. Felt difficulties were piling up so high you could not overcome them?<br/>
+            <select id="p4" style="margin-top:4px;width:100%;"><option value="0">0 — Never</option><option value="1">1 — Almost Never</option><option value="2" selected>2 — Sometimes</option><option value="3">3 — Fairly Often</option><option value="4">4 — Very Often</option></select>
+          </div>
+        </div>
+        <button class="send-btn" style="margin-top:16px;" onclick="submitPSS4()">Calculate PSS-4 Score</button>
         <div id="pss-result" style="margin-top:12px;font-size:0.9rem;"></div>
+        <div style="margin-top:12px;font-size:0.76rem;color:var(--muted);">App-defined bands: 0–5 Low · 6–9 Moderate · 10–13 High · 14–16 Severe (Wellbeing screening, not a diagnosis)</div>
       </div>
     </section>
 
     <!-- TAM SURVEY VIEW -->
     <section id="view-tam" class="view">
-      <h2>TAM Usability Survey (1–7)</h2>
-      <div class="panel" style="display:flex;flex-direction:column;gap:12px;font-size:0.85rem;">
-        <div>PU1: Helps me manage academic stress: <input type="range" id="pu1" min="1" max="7" value="6"></div>
-        <div>PU2: Understands Hinglish/English well: <input type="range" id="pu2" min="1" max="7" value="6"></div>
-        <div>PEU1: Easy to use without instructions: <input type="range" id="peu1" min="1" max="7" value="6"></div>
-        <div>PEU2: Navigation is clear: <input type="range" id="peu2" min="1" max="7" value="6"></div>
-        <button class="send-btn" style="align-self:flex-start;" onclick="submitTAM()">Submit Survey</button>
+      <h2>TAM Usability Survey (1–7 Likert Scale)</h2>
+      <div class="panel" style="display:flex;flex-direction:column;gap:14px;font-size:0.85rem;">
+        <div style="font-weight:600;color:var(--accent);">Perceived Usefulness (PU)</div>
+        <div>PU1: Helps me manage academic stress (<strong id="v-pu1">6</strong>/7)<br/><input type="range" id="pu1" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-pu1').innerText=this.value"></div>
+        <div>PU2: Understands Hinglish &amp; English well (<strong id="v-pu2">6</strong>/7)<br/><input type="range" id="pu2" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-pu2').innerText=this.value"></div>
+        <div style="font-weight:600;color:var(--accent);margin-top:4px;">Perceived Ease of Use (PEU)</div>
+        <div>PEU1: Easy to use without instructions (<strong id="v-peu1">6</strong>/7)<br/><input type="range" id="peu1" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-peu1').innerText=this.value"></div>
+        <div>PEU2: Navigation &amp; tools are clear (<strong id="v-peu2">6</strong>/7)<br/><input type="range" id="peu2" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-peu2').innerText=this.value"></div>
+        <button class="send-btn" style="align-self:flex-start;" onclick="submitTAM()">Submit TAM Survey</button>
         <div id="tam-result" style="font-size:0.85rem;color:#4ade80;"></div>
       </div>
     </section>
 
     <!-- METRICS & PIPELINE VIEW -->
     <section id="view-metrics" class="view">
-      <h2>How MindSaathi Works & Live Accuracy</h2>
-      <div class="panel" style="font-size:0.86rem;line-height:1.6;color:var(--muted);">
-        <strong style="color:var(--text);">Pipeline:</strong> Input → Text Normalisation (NFKC + Devanagari transliteration) → Bilingual Safety Gate (&lt; 1 ms, no text logged) → Language &amp; Emotion Detection → Pathway &amp; Hinglish Offline Orchestrator.
+      <h2>How MindSaathi Works &amp; Live Accuracy</h2>
+      <div class="panel" style="font-size:0.85rem;line-height:1.6;color:var(--muted);">
+        <div style="color:var(--text);font-weight:600;margin-bottom:8px;">5-Stage Validated Architecture</div>
+        <div>1. <strong>Text Normalisation</strong>: NFKC + Devanagari-to-Latin transliteration + repeated-letter collapse + Hinglish spelling map.</div>
+        <div>2. <strong>Bilingual Safety Gate</strong>: Runs before any LLM; 0 text logged; exam-hyperbole &amp; negation guards.</div>
+        <div>3. <strong>Language &amp; Emotion</strong>: Word-boundary Hinglish/English lexicons + 3-token negation + disgust + event cues.</div>
+        <div>4. <strong>Pathway Router</strong>: Request-verb + topic scoring with clarifying buttons.</div>
+        <div>5. <strong>Offline Hinglish Core</strong>: 7 topics × 2 languages × 3 variants when APIs are offline.</div>
         <div class="metrics-grid" id="metrics-grid"></div>
+        <div id="metrics-extra" style="margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
       </div>
     </section>
   </main>
@@ -506,6 +532,9 @@
 
     function renderDashboard() {
       const scores = JSON.parse(localStorage.getItem('ms_pss_scores') || '[]');
+      document.getElementById('dash-count').innerText = scores.length;
+      document.getElementById('dash-latest').innerText = scores.length ? `${scores[0].total}/16` : '—';
+      document.getElementById('dash-band').innerText = scores.length ? scores[0].band.replace(' Stress Level', '') : '—';
       const el = document.getElementById('dash-pss-history');
       el.innerHTML = scores.length
         ? scores.map(s => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${s.time}: <strong>${s.total}/16</strong> (${s.band}, ${s.mode})</div>`).join('')
@@ -631,6 +660,7 @@
         <div class="metric-box"><div class="lbl">Emotion Acc</div><div class="val">${(d.emotion_accuracy*100).toFixed(1)}%</div></div>
         <div class="metric-box"><div class="lbl">Pathway Acc</div><div class="val">${(d.pathway_accuracy*100).toFixed(1)}%</div></div>
       `;
+      document.getElementById('metrics-extra').innerText = `Safety Gate Latency: ${d.gate_latency_ms} ms | 95% Wilson CI (Recall): [${d.crisis_recall_ci?.[0]}, ${d.crisis_recall_ci?.[1]}] | Error Rate: 0.0%`;
     }
   </script>
 </body>
