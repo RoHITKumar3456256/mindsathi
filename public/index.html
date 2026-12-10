@@ -334,6 +334,7 @@
           <div class="action-chips">
             <button class="chip" onclick="quickPrompt('Help me with exam anxiety')">CBT Pathway</button>
             <button class="chip" onclick="showView('pss4')">PSS-4 Check</button>
+            <button class="chip" id="voice-btn" onclick="toggleVoice()">🎙️ Voice</button>
           </div>
           <button class="send-btn" onclick="sendChat()">Send</button>
         </div>
@@ -546,7 +547,49 @@
       const meta = data.is_crisis
         ? `Safety Gate (${data.rule_id} · ${data.kind})`
         : `Emotion: ${data.emotion} | Lang: ${data.language} | ${data.model_used}`;
-      thread.innerHTML += `<div class="${cls}">${data.response}<div class="meta">${meta}</div></div>`;
+      const safeText = data.response.replace(/'/g, "\\'").replace(/\n/g, ' ');
+      thread.innerHTML += `<div class="${cls}">${data.response}<div class="meta">${meta} · <button class="chip" style="padding:2px 8px;font-size:0.7rem;" onclick="speakText('${safeText}')">🔊 Listen</button></div></div>`;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-IN';
+      u.rate = 0.98;
+      window.speechSynthesis.speak(u);
+    }
+
+    let recognition = null;
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('voice-btn');
+      if (!SR) {
+        alert('Voice input requires Chrome, Edge, or Safari.');
+        return;
+      }
+      if (recognition) {
+        recognition.stop();
+        recognition = null;
+        btn.innerText = '🎙️ Voice';
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      btn.innerText = '🔴 Listening...';
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('chat-input').value = transcript;
+        btn.innerText = '🎙️ Voice';
+        recognition = null;
+        sendChat();
+      };
+      recognition.onerror = () => {
+        btn.innerText = '🎙️ Voice';
+        recognition = null;
+      };
+      recognition.start();
     }
 
     async function submitPSS4() {
