@@ -2,7 +2,7 @@
 
 > **Live App:** https://mindsathi.vercel.app  
 > **Design, Build, and Evaluation of a Culturally-Adapted AI Mental Health Support System for Indian College Students**  
-> *Project + Research Paper Implementation (Compliant with MindSaathi v1.1 PRD & SRD)*
+> *Project + Research Paper Implementation. Current release: **v3** (v1.1 FastAPI/Vercel app with the v3 safety, emotion and routing engines)*
 
 ---
 
@@ -27,8 +27,43 @@ flowchart TD
 1. **L1 — Frontend:** Streamlit mobile-responsive web UI featuring session management, PSS-4 pre/post check-in flow, and interactive coping tools.
 2. **L2 — Emotion Engine:** HuggingFace `j-hartmann/emotion-english-distilroberta-base` classifying messages into 7 emotion categories (joy, sadness, anger, fear, surprise, disgust, neutral) with confidence threshold overrides (< 0.45 default to neutral).
 3. **L3 — AI Brain:** Google Gemini API configured with a tailored system prompt incorporating Indian cultural stressors (JEE/NEET/UPSC stress, family expectations/izzat, hostel loneliness, career displacement).
-4. **L4 — Safety & Crisis Guard:** Bilingual (English + Hindi/Hinglish) keyword scanner providing immediate helpline referral (`iCall`: 9152987821, `Vandrevala`: 1860-2662-345, `NIMHANS`: 080-46110007, `Tele-MANAS`: 14416) with 0% false negative target.
+4. **L4 — Safety & Crisis Guard:** Bilingual (English + Hindi/Hinglish) keyword scanner providing immediate helpline referral (`iCall`: 9152987821, `Vandrevala`: 1860-2662-345, `NIMHANS`: 080-46110007, `Tele-MANAS`: 14416) Since v3: ~150 English, Roman-Hinglish and Devanagari rules on every input route, plus an optional LLM check that can only escalate; adds KIRAN 1800-599-0019 and 112. See the measured miss rate below: this is a keyword safety net, not a clinical tool.
 5. **L5 — Data & Analytics Logger:** Anonymous SQLite database logging pre/post Perceived Stress Scale (PSS-4) scores, TAM ratings, and statistical exports for SPSS/JASP analysis.
+
+---
+
+## 📊 v3: what changed and how well it works
+
+v3 merges the BTP evaluation work into the v1.1 FastAPI + Vercel app. The API (`/api/chat`, `/api/pss4`, `/api/tam`, `/api/metrics`), the web UI and `app.py` keep their interfaces; the engines behind them changed:
+
+| Part | v3 change |
+|---|---|
+| Crisis gate (`modules/crisis_engine.py`, wrapped by `crisis_handler.py`) | Spelling / leet / SMS-Hinglish normaliser, ~150 rules (English, Roman Hinglish, Devanagari), hyperbole, negation and non-personal filters, fuzzy spelling, finality + hopelessness heuristic; Hinglish crisis replies |
+| Optional LLM safety check (`modules/semantic_safety.py`, used in `safety.gate`) | Runs only when the keyword gate is clear and a Gemini/Groq key is set; can add a flag, never remove one. `SEMANTIC_SAFETY=off` disables it |
+| Emotion (`emotion_lexicon.py` + v1.1 lexicon) | v3 bilingual lexicon first (event cues, negation, disgust), v1.1 lexicon as second look |
+| Pathways | v3 intent router (request + topic, idle-phrase filter, clarify menu) with the v1.1 scorer for secondary topics |
+| Offline replies | v3 bank by topic × language × emotion |
+| Evaluation (`evaluation/`) | 4 rounds of labelled sets; `python -m evaluation.run_all` writes `data/export/results.json` for the Accuracy page |
+
+**Measured (keyword layer only, no API keys):**
+
+| | First run on wording the code had never seen | Current code on all sets (tuned, optimistic) |
+|---|---|---|
+| Crisis recall | 183/250 = **73.2%** (95% CI 67–78%) | 248/250 = 99.2% |
+| False alarms | 2 / 177 ordinary messages (specificity 98.9%) | 1 / 177 |
+| Emotion macro-F1 (lexicon) | 0.61, 0.48, 0.90, 0.93 across 4 rounds | 0.89 (accuracy 88%) on 302 messages |
+| Pathway routing | — | 78 / 88 (89%) |
+| PSS-4 | — | 625/625 exact; 10/10 invalid inputs rejected |
+
+On a fresh round written before the merge and unseen by both versions, v3 caught 27/40 crisis messages (v1.1: 6/40) with 0 false alarms (v1.1: 1), and emotion macro-F1 was 0.93 (v1.1: 0.59). All test sets were written by the project team; a Hindi speaker and a counsellor should write the next one. Details: `evaluation/README.md`, `evaluation/results.md`.
+
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q              # 122 tests
+python -m evaluation.run_all     # regenerates data/export/results.json
+uvicorn api.index:app --reload   # web UI + API at http://localhost:8000
+streamlit run app.py             # research app
+```
 
 ---
 

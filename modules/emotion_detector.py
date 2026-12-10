@@ -7,6 +7,7 @@ from typing import Any
 from modules.text_norm import normalise
 
 EMOTION_LABELS = ("joy", "sadness", "fear", "anger", "disgust", "surprise", "neutral")
+VALID_EMOTIONS = list(EMOTION_LABELS)  # used by tests/test_emotion.py and app.py
 
 # Word-boundary lexicons (normalised tokens/phrases) -> weight
 _LEXICONS: dict[str, dict[str, float]] = {
@@ -103,6 +104,20 @@ def _load_transformer() -> Any:
 
 
 def _detect_fallback(text: str) -> tuple[str, float, str]:
+    """v3 bilingual lexicon first (word boundaries, event cues, negation, disgust class);
+    when it finds nothing, the v1.1 weighted lexicon and event cues get a second look."""
+    try:
+        from modules.emotion_lexicon import _fallback_emotion_detector as _v3
+        r = _v3(text)
+        label = str(r.get("label", "neutral")).lower()
+        if label in EMOTION_LABELS and label != "neutral":
+            return (label, round(min(0.95, max(0.45, float(r.get("score", 0.6)))), 3), "fallback")
+    except Exception:
+        pass
+    return _detect_fallback_v11(text)
+
+
+def _detect_fallback_v11(text: str) -> tuple[str, float, str]:
     norm = normalise(text)
     if not norm:
         return ("neutral", 0.0, "fallback")
@@ -158,5 +173,8 @@ def detect(text: str, use_transformer: bool = False) -> tuple[str, float, str]:
 
 def detect_emotion(text: str, use_transformer: bool = False) -> dict[str, Any]:
     """Backwards-compatible dict wrapper for app.py."""
+    if not text or not str(text).strip():
+        return {"emotion": "neutral", "confidence": 1.0, "label": "neutral", "score": 1.0, "detector": "fallback"}
     label, score, detector = detect(text, use_transformer=use_transformer)
-    return {"emotion": label, "confidence": score, "detector": detector}
+    # both key styles: app.py and tests/test_emotion.py read label/score, the API reads emotion/confidence
+    return {"emotion": label, "confidence": score, "label": label, "score": score, "detector": detector}

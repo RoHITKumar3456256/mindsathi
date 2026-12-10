@@ -6,7 +6,18 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from modules.crisis_handler import CRISIS_HELPLINES, CrisisResult, check_crisis
+import os
+
+from modules.crisis_handler import (
+    CRISIS_HELPLINES,
+    CRISIS_RESPONSE_TEXT,
+    CRISIS_RESPONSE_TEXT_HINGLISH,
+    CRISIS_SUPPORTIVE_TEXT,
+    CRISIS_SUPPORTIVE_TEXT_HINGLISH,
+    CrisisResult,
+    check_crisis,
+)
+from modules.text_normalizer import detect_language
 
 _LOG_DIR = Path(__file__).resolve().parent.parent / "data" / "export"
 _CRISIS_LOG_PATH = _LOG_DIR / "crisis_events.csv"
@@ -43,9 +54,57 @@ def _log_crisis_event(route: str, rule_id: str | None) -> None:
         ])
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=256)
+def _semantic_check_cached(text: str):
+    """Cached so the API's gate() call and route_and_respond()'s gate() call cost one LLM request."""
+    return _semantic_check_uncached(text)
+
+
+def _semantic_check(text: str):
+    if os.getenv("SEMANTIC_SAFETY", "on").lower() == "off":
+        return None
+    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY")):
+        return None
+    return _semantic_check_cached(text)
+
+
+def _semantic_check_uncached(text: str):
+    """Optional LLM safety layer (modules/semantic_safety.py). It can only ESCALATE a message the
+    keyword gate cleared; it never clears one. Off when SEMANTIC_SAFETY=off or no API key is set."""
+    if os.getenv("SEMANTIC_SAFETY", "on").lower() == "off":
+        return None
+    if not (os.getenv("GEMINI_API_KEY") or os.getenv("GROQ_API_KEY")):
+        return None
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+        from modules.semantic_safety import classify_risk
+        budget = float(os.getenv("SEMANTIC_SAFETY_TIMEOUT", "3.0"))
+        pool = ThreadPoolExecutor(max_workers=1)
+        fut = pool.submit(classify_risk, text)
+        try:
+            return fut.result(timeout=budget)  # fail open: keyword gate result stands
+        finally:
+            pool.shutdown(wait=False)
+    except Exception:
+        return None
+
+
 def gate(text: str, route: str = "typed") -> GateResult:
     """Run crisis check on any input route before any model or router call."""
     res: CrisisResult = check_crisis(text)
+    if not res.flag:
+        risk = _semantic_check(text)
+        if risk in ("high", "elevated"):
+            hinglish = detect_language(text) in ("hinglish", "hindi")
+            if risk == "high":
+                response = CRISIS_RESPONSE_TEXT_HINGLISH if hinglish else CRISIS_RESPONSE_TEXT
+            else:
+                response = CRISIS_SUPPORTIVE_TEXT_HINGLISH if hinglish else CRISIS_SUPPORTIVE_TEXT
+            res = CrisisResult(flag=True, rule_id=f"SEM-{risk.upper()}", kind="semantic", response=response,
+                               helplines=CRISIS_HELPLINES, severity=risk)
     if res.flag:
         _log_crisis_event(route=route, rule_id=res.rule_id)
         return GateResult(

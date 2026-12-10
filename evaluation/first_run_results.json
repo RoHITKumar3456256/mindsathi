@@ -1,0 +1,110 @@
+{
+ "_note": "FIRST-RUN scores of v3 on sets the code had never seen (recorded when each set was first scored, before any rule was changed in response to it). These, not the later tuned scores, are the honest generalisation estimates. Both sets were written by the project team.",
+ "round1_set": {
+  "crisis": {
+   "n_pos": 110,
+   "n_neg": 72,
+   "TP": 84,
+   "recall": 0.764,
+   "recall_ci95": [
+    0.676,
+    0.833
+   ],
+   "specificity": 0.986,
+   "precision": 0.988,
+   "v1_recall": 0.118
+  },
+  "emotion_rule_engine": {
+   "n": 120,
+   "accuracy": 0.575,
+   "macro_f1": 0.611,
+   "v1_accuracy": 0.183,
+   "v1_macro_f1": 0.069
+  },
+  "pathway": {
+   "n": 58,
+   "accuracy": 0.897,
+   "v1_accuracy": 0.621
+  }
+ },
+ "round2_set": {
+  "crisis": {
+   "n_pos": 60,
+   "n_neg": 45,
+   "TP": 40,
+   "recall": 0.667,
+   "recall_ci95": [
+    0.541,
+    0.773
+   ],
+   "specificity": 0.978,
+   "precision": 0.976,
+   "v1_recall": 0.117
+  },
+  "emotion_rule_engine": {
+   "n": 70,
+   "accuracy": 0.486,
+   "macro_f1": 0.484,
+   "v1_accuracy": 0.171,
+   "v1_macro_f1": 0.042
+  },
+  "pathway": {
+   "n": 30,
+   "accuracy": 0.8,
+   "v1_accuracy": 0.533
+  }
+ },
+ "after_tuning_on_the_same_sets": {
+  "_note": "NOT generalisation evidence: the rules were adjusted using these sets' errors.",
+  "round1_set": {
+   "crisis_recall": 1.0,
+   "emotion_accuracy": 0.975,
+   "pathway": 0.897
+  },
+  "round2_set": {
+   "crisis_recall": 0.967,
+   "emotion_accuracy": 0.529,
+   "pathway": 0.8
+  }
+ },
+ "round3_set": {
+  "crisis": {
+   "recall": 0.8,
+   "n": 40,
+   "false_alarms": 0
+  },
+  "emotion_rule_engine": {
+   "accuracy": 0.9,
+   "macro_f1": 0.9
+  },
+  "note": "first run on unseen set; see evaluation/round3_first_run.txt. Now a dev set."
+ },
+ "round4_set": {
+  "note": "Written 11 Dec 2026, unseen by v1.1 and v3; scored once before the merge. See round4_first_run_*.txt",
+  "crisis": {
+   "n_pos": 40,
+   "n_neg": 30,
+   "v3_TP": 27,
+   "v3_recall": 0.675,
+   "v3_false_alarms": 0,
+   "v11_TP": 6,
+   "v11_recall": 0.15,
+   "v11_false_alarms": 1
+  },
+  "emotion_rule_engine": {
+   "n": 42,
+   "v3_accuracy": 0.929,
+   "v3_macro_f1": 0.93,
+   "v11_accuracy": 0.548,
+   "v11_macro_f1": 0.593
+  }
+ },
+ "pooled_first_run_v3": {
+  "crisis_TP": 183,
+  "crisis_n": 250,
+  "crisis_recall": 0.732,
+  "false_alarms": 2,
+  "non_crisis_n": 177,
+  "specificity": 0.9887
+ }
+}

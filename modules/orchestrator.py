@@ -298,6 +298,16 @@ def get_cbt_fallback_response(
     detected_lang = lang or detect_lang(user_message)
     lang_key = "hinglish" if detected_lang in ("hinglish", "hi") else "en"
 
+    # v3 reply bank: topic x language x emotion, varied wording, one reflective question.
+    try:
+        from modules.offline_replies import get_offline_reply
+        reply = get_offline_reply(user_message, emotion or "neutral",
+                                  language="hinglish" if lang_key == "hinglish" else "english")
+        if reply and reply.strip():
+            return reply
+    except Exception:
+        pass
+
     if topic is None:
         decision = route_pathway(user_message)
         topic = decision.key or "generic"

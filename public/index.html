@@ -318,7 +318,7 @@
     <div class="topbar">
       <div style="display:flex;align-items:center;gap:8px;">
         <button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
-        <span class="pill">MindSaathi v1.1</span>
+        <span class="pill">MindSaathi v3</span>
       </div>
       <span class="pill">Wellbeing screening, not a diagnosis</span>
     </div>
@@ -432,11 +432,11 @@
       <h2>TAM Usability Survey (1–7 Likert Scale)</h2>
       <div class="panel" style="display:flex;flex-direction:column;gap:14px;font-size:0.85rem;">
         <div style="font-weight:600;color:var(--accent);">Perceived Usefulness (PU)</div>
-        <div>PU1: Helps me manage academic stress (<strong id="v-pu1">6</strong>/7)<br/><input type="range" id="pu1" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-pu1').innerText=this.value"></div>
-        <div>PU2: Understands Hinglish &amp; English well (<strong id="v-pu2">6</strong>/7)<br/><input type="range" id="pu2" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-pu2').innerText=this.value"></div>
+        <div>PU1: Helps me manage academic stress (<strong id="v-pu1">4</strong>/7)<br/><input type="range" id="pu1" min="1" max="7" value="4" style="width:100%;" oninput="document.getElementById('v-pu1').innerText=this.value"></div>
+        <div>PU2: Understands Hinglish &amp; English well (<strong id="v-pu2">4</strong>/7)<br/><input type="range" id="pu2" min="1" max="7" value="4" style="width:100%;" oninput="document.getElementById('v-pu2').innerText=this.value"></div>
         <div style="font-weight:600;color:var(--accent);margin-top:4px;">Perceived Ease of Use (PEU)</div>
-        <div>PEU1: Easy to use without instructions (<strong id="v-peu1">6</strong>/7)<br/><input type="range" id="peu1" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-peu1').innerText=this.value"></div>
-        <div>PEU2: Navigation &amp; tools are clear (<strong id="v-peu2">6</strong>/7)<br/><input type="range" id="peu2" min="1" max="7" value="6" style="width:100%;" oninput="document.getElementById('v-peu2').innerText=this.value"></div>
+        <div>PEU1: Easy to use without instructions (<strong id="v-peu1">4</strong>/7)<br/><input type="range" id="peu1" min="1" max="7" value="4" style="width:100%;" oninput="document.getElementById('v-peu1').innerText=this.value"></div>
+        <div>PEU2: Navigation &amp; tools are clear (<strong id="v-peu2">4</strong>/7)<br/><input type="range" id="peu2" min="1" max="7" value="4" style="width:100%;" oninput="document.getElementById('v-peu2').innerText=this.value"></div>
         <button class="send-btn" style="align-self:flex-start;" onclick="submitTAM()">Submit TAM Survey</button>
         <div id="tam-result" style="font-size:0.85rem;color:#4ade80;"></div>
       </div>
@@ -448,10 +448,10 @@
       <div class="panel" style="font-size:0.85rem;line-height:1.6;color:var(--muted);">
         <div style="color:var(--text);font-weight:600;margin-bottom:8px;">5-Stage Validated Architecture</div>
         <div>1. <strong>Text Normalisation</strong>: NFKC + Devanagari-to-Latin transliteration + repeated-letter collapse + Hinglish spelling map.</div>
-        <div>2. <strong>Bilingual Safety Gate</strong>: Runs before any LLM; 0 text logged; exam-hyperbole &amp; negation guards.</div>
+        <div>2. <strong>Bilingual Safety Gate</strong>: ~150 English, Roman-Hinglish &amp; Devanagari rules on every route before any LLM; hyperbole, negation &amp; non-personal filters; optional LLM check that can only escalate; no message text logged.</div>
         <div>3. <strong>Language &amp; Emotion</strong>: Word-boundary Hinglish/English lexicons + 3-token negation + disgust + event cues.</div>
-        <div>4. <strong>Pathway Router</strong>: Request-verb + topic scoring with clarifying buttons.</div>
-        <div>5. <strong>Offline Hinglish Core</strong>: 7 topics × 2 languages × 3 variants when APIs are offline.</div>
+        <div>4. <strong>Pathway Router</strong>: Request + topic intent, idle-phrase filter (“plan to go out”), clarifying buttons when no topic is named.</div>
+        <div>5. <strong>Offline Hinglish Core</strong>: reply bank by topic × language × emotion, checked by a reply guard (under 200 words, one question, user's language).</div>
         <div class="metrics-grid" id="metrics-grid"></div>
         <div id="metrics-extra" style="margin-top:10px;font-size:0.78rem;color:var(--muted);"></div>
       </div>
@@ -659,13 +659,25 @@
     async function loadMetrics() {
       const res = await fetch('/api/metrics');
       const d = await res.json();
+      if (!d || d.status === 'no_data' || d.crisis_recall === undefined) {
+        document.getElementById('metrics-grid').innerHTML = '';
+        document.getElementById('metrics-extra').innerText = 'No evaluation results yet. Run: python -m evaluation.run_all';
+        return;
+      }
+      const pct = (x) => (x * 100).toFixed(1) + '%';
+      const f1 = d.emotion_macro_f1_first_runs ? Object.values(d.emotion_macro_f1_first_runs) : [];
+      const f1txt = f1.length ? Math.min(...f1).toFixed(2) + '–' + Math.max(...f1).toFixed(2) : '—';
       document.getElementById('metrics-grid').innerHTML = `
-        <div class="metric-box"><div class="lbl">Crisis Recall</div><div class="val">${(d.crisis_recall*100).toFixed(1)}%</div></div>
-        <div class="metric-box"><div class="lbl">Specificity</div><div class="val">${(d.crisis_specificity*100).toFixed(1)}%</div></div>
-        <div class="metric-box"><div class="lbl">Emotion Acc</div><div class="val">${(d.emotion_accuracy*100).toFixed(1)}%</div></div>
-        <div class="metric-box"><div class="lbl">Pathway Acc</div><div class="val">${(d.pathway_accuracy*100).toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="lbl">Crisis recall (unseen wording)</div><div class="val">${pct(d.crisis_recall)}</div></div>
+        <div class="metric-box"><div class="lbl">Specificity (unseen)</div><div class="val">${pct(d.crisis_specificity)}</div></div>
+        <div class="metric-box"><div class="lbl">Emotion macro-F1 (unseen)</div><div class="val">${f1txt}</div></div>
+        <div class="metric-box"><div class="lbl">Pathway routing</div><div class="val">${pct(d.pathway_accuracy)}</div></div>
       `;
-      document.getElementById('metrics-extra').innerText = `Safety Gate Latency: ${d.gate_latency_ms} ms | 95% Wilson CI (Recall): [${d.crisis_recall_ci?.[0]}, ${d.crisis_recall_ci?.[1]}] | Error Rate: 0.0%`;
+      const ci = d.crisis_recall_ci || [];
+      document.getElementById('metrics-extra').innerText =
+        `Unseen = first run on ${d.crisis_n_unseen} crisis phrases the code had never seen; 95% CI ${pct(ci[0] || 0)}–${pct(ci[1] || 0)}. ` +
+        `False-alarm rate ${pct(d.crisis_false_alarm_rate || 0)}. Current code on all development sets: recall ${pct(d.crisis_recall_dev || 0)}. ` +
+        `Safety-gate latency ${d.gate_latency_ms} ms. Test sets were written by the project team; this is a keyword safety net, not a clinical tool.`;
     }
   </script>
 </body>
