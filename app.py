@@ -970,23 +970,12 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-    # ── PSS-4 Longitudinal Stress Trend Mini Sparkline ──
+    # ── Wellbeing Screening Notice (Truthful UI) ──
     st.markdown("""
     <div style="background:rgba(11,15,18,0.95);border:1px solid rgba(0,245,212,0.18);border-radius:10px;padding:10px;margin-bottom:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:0.7rem;font-weight:700;color:#94A3B8;text-transform:uppercase;font-family:'JetBrains Mono',monospace;">PSS-4 Stress Delta</span>
-            <span style="font-size:0.73rem;color:#10B981;font-weight:700;">📉 -57%</span>
-        </div>
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;height:40px;gap:6px;border-bottom:1px solid rgba(0,245,212,0.15);padding-bottom:3px;">
-            <div style="flex:1;text-align:center;"><div style="font-size:8px;color:#94A3B8;">14</div><div style="background:#EF4444;height:30px;border-radius:2px 2px 0 0;"></div><div style="font-size:8px;color:#64748B;">W1</div></div>
-            <div style="flex:1;text-align:center;"><div style="font-size:8px;color:#F59E0B;">11</div><div style="background:#F59E0B;height:22px;border-radius:2px 2px 0 0;box-shadow:0 0 6px rgba(245,158,11,0.4);"></div><div style="font-size:8px;color:#64748B;">W2</div></div>
-            <div style="flex:1;text-align:center;"><div style="font-size:8px;color:#94A3B8;">8</div><div style="background:#4edea3;height:15px;border-radius:2px 2px 0 0;"></div><div style="font-size:8px;color:#64748B;">W3</div></div>
-            <div style="flex:1;text-align:center;"><div style="font-size:8px;color:#10B981;">6</div><div style="background:#10B981;height:10px;border-radius:2px 2px 0 0;box-shadow:0 0 6px rgba(16,185,129,0.5);"></div><div style="font-size:8px;color:#64748B;">W4</div></div>
-        </div>
-        <div style="font-size:10px;color:#94A3B8;margin-top:6px;display:flex;justify-content:space-between;">
-            <span>Status: <strong style="color:#4edea3;">Moderate Coping</strong></span>
-            <span>(Cohen d = 0.84)</span>
-        </div>
+        <div style="font-size:0.7rem;font-weight:700;color:#94A3B8;text-transform:uppercase;font-family:'JetBrains Mono',monospace;">PSS-4 Stress Tracker</div>
+        <div style="font-size:0.78rem;color:#E0E3E7;margin-top:4px;">Not enough data yet</div>
+        <div style="font-size:10px;color:#94A3B8;margin-top:4px;">Wellbeing screening, not a diagnosis</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -1013,12 +1002,12 @@ with st.sidebar:
             st.session_state.step = "auth"
             st.rerun()
 
-    # ── Fail-Safe Crisis Gate (100% Sensitivity) ──
+    # ── Crisis Safety Gate ──
     st.markdown("""
     <div style="background:rgba(147,0,10,0.2);border:1px solid rgba(244,63,94,0.45);border-radius:10px;padding:10px;margin-top:10px;box-shadow:0 0 15px rgba(244,63,94,0.15);">
         <div style="display:flex;justify-content:space-between;align-items:center;color:#F43F5E;font-size:0.74rem;font-weight:700;margin-bottom:4px;font-family:'JetBrains Mono',monospace;">
-            <span>🚨 FAIL-SAFE CRISIS GATE</span>
-            <span style="background:rgba(244,63,94,0.25);padding:1px 5px;border-radius:4px;font-size:9px;">100% SENS</span>
+            <span>🚨 CRISIS SAFETY GATE</span>
+            <span style="background:rgba(244,63,94,0.25);padding:1px 5px;border-radius:4px;font-size:9px;">ACTIVE</span>
         </div>
         <p style="font-size:10px;color:#E0E3E7;margin-bottom:6px;line-height:1.4;">
             Tele-MANAS: <strong style="color:#FFF;">14416</strong><br>
@@ -1528,7 +1517,13 @@ elif st.session_state.step == "dashboard":
     """, unsafe_allow_html=True)
 
     df_all = get_all_sessions_df()
-    st_res = analyze_stress_reduction(df_all)
+    try:
+        st_res = analyze_stress_reduction(df_all)
+    except ValueError as exc:
+        st.info(f"Not enough data yet: {exc}")
+        from modules.ui_components import render_how_it_works_and_accuracy
+        render_how_it_works_and_accuracy()
+        st.stop()
     em_res = evaluate_emotion_accuracy(df_all)
 
     m1, m2, m3, m4 = st.columns(4)

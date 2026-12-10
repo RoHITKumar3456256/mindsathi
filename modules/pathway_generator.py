@@ -195,3 +195,89 @@ def get_all_pathways() -> Dict[str, Dict]:
     """Returns all available pathway templates."""
     return PATHWAY_TEMPLATES
 
+
+from dataclasses import dataclass, field
+import re
+from modules.text_norm import normalise
+
+_REQUEST_VERBS = {
+    "help", "guide", "plan", "roadmap", "pathway", "steps", "step", "show",
+    "give", "suggest", "tips", "routine", "strategy", "batao", "dikhao",
+    "madad", "kaise", "chahiye", "want", "need",
+}
+
+_EXPLICIT_PATHWAY_PHRASES = (
+    "pathway", "roadmap", "step by step", "step-by-step", "cbt visual",
+    "recovery plan", "grounding exercise", "night routine",
+)
+
+_TOPIC_KEYWORDS: Dict[str, Dict[str, float]] = {
+    "exam": {"exam": 1.4, "test": 1.0, "paper": 1.0, "syllabus": 1.2, "padhai": 1.2, "study": 1.0, "marks": 1.0, "jee": 1.2, "neet": 1.2, "viva": 1.0},
+    "anxiety": {"anxiety": 1.3, "anxious": 1.2, "panic": 1.3, "ghabrahat": 1.3, "darr": 1.1, "dar": 1.1, "nervous": 1.1, "grounding": 1.2, "overwhelmed": 1.1},
+    "career": {"career": 1.3, "placement": 1.3, "job": 1.1, "interview": 1.2, "resume": 1.2, "internship": 1.2, "future": 0.9, "naukri": 1.2},
+    "sleep": {"sleep": 1.3, "neend": 1.3, "insomnia": 1.3, "night": 0.9, "raat": 0.9, "bed": 0.8, "tired": 0.8, "exhausted": 0.9},
+    "relationship": {"relationship": 1.3, "breakup": 1.3, "friend": 1.0, "friends": 1.0, "family": 1.1, "parents": 1.1, "ghar": 1.0, "mummy": 1.1, "papa": 1.1, "dost": 1.0},
+    "motivation": {"motivation": 1.3, "procrastination": 1.3, "lazy": 1.0, "focus": 1.1, "distracted": 1.1, "mann": 0.9, "aarambh": 1.0},
+    "mindfulness": {"mindfulness": 1.3, "meditation": 1.3, "breathe": 1.1, "breathing": 1.2, "calm": 1.0, "peace": 1.0, "relax": 1.1, "shanti": 1.1},
+}
+
+
+@dataclass
+class PathwayDecision:
+    key: Optional[str]
+    confidence: float
+    ask: bool = False
+    buttons: List[str] = field(default_factory=list)
+    secondary_key: Optional[str] = None
+
+
+def route_pathway(text: str) -> PathwayDecision:
+    """Route a user message to a CBT pathway using request-verb + topic scoring."""
+    norm = normalise(text)
+    if not norm:
+        return PathwayDecision(key=None, confidence=0.0, ask=False)
+
+    tokens = set(norm.split())
+    has_request_verb = bool(tokens & _REQUEST_VERBS)
+    has_explicit_phrase = any(p in norm for p in _EXPLICIT_PATHWAY_PHRASES)
+
+    if not has_request_verb and not has_explicit_phrase:
+        return PathwayDecision(key=None, confidence=0.0, ask=False)
+
+    topic_scores: Dict[str, float] = {}
+    for topic, kw_map in _TOPIC_KEYWORDS.items():
+        if topic not in PATHWAY_TEMPLATES and topic not in ("relationship", "motivation", "mindfulness"):
+            continue
+        s = 0.0
+        for kw, w in kw_map.items():
+            if re.search(rf"\b{re.escape(kw)}\b", norm):
+                s += w
+        if s > 0:
+            topic_scores[topic] = s
+
+    if not topic_scores:
+        # Request verb or explicit pathway phrase with no topic -> clarifying question with 7 buttons
+        if has_explicit_phrase or any(v in tokens for v in ("pathway", "roadmap", "tips", "routine", "steps")):
+            return PathwayDecision(
+                key=None,
+                confidence=0.0,
+                ask=True,
+                buttons=list(PATHWAY_TEMPLATES.keys())[:7],
+            )
+        return PathwayDecision(key=None, confidence=0.0, ask=False)
+
+    ranked = sorted(topic_scores.items(), key=lambda x: x[1], reverse=True)
+    best_topic, best_topic_score = ranked[0]
+    total_score = (1.0 if has_request_verb else 0.0) + best_topic_score + (2.0 if has_explicit_phrase else 0.0)
+
+    if total_score < 2.0:
+        return PathwayDecision(key=None, confidence=round(total_score / 4.0, 3), ask=False)
+
+    secondary = ranked[1][0] if len(ranked) > 1 and ranked[1][1] >= 1.0 else None
+    return PathwayDecision(
+        key=best_topic,
+        confidence=round(min(1.0, total_score / 4.0), 3),
+        ask=False,
+        secondary_key=secondary,
+    )
+

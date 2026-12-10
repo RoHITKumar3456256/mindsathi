@@ -283,7 +283,43 @@ def call_inkling(user_message: str, emotion: str) -> Optional[str]:
 # ---------------------------------------------------------------------------
 # 6. CBT CLINICAL FALLBACK ENGINE
 # ---------------------------------------------------------------------------
-def get_cbt_fallback_response(user_message: str, emotion: str) -> str:
+def get_cbt_fallback_response(
+    user_message: str,
+    emotion: str = "neutral",
+    topic: Optional[str] = None,
+    lang: Optional[str] = None,
+) -> str:
+    """Offline Tier 5: select Hinglish/English template by topic and emotion."""
+    from pathlib import Path
+    import hashlib
+    from modules.language import detect as detect_lang
+    from modules.pathway_generator import route_pathway
+
+    detected_lang = lang or detect_lang(user_message)
+    lang_key = "hinglish" if detected_lang in ("hinglish", "hi") else "en"
+
+    if topic is None:
+        decision = route_pathway(user_message)
+        topic = decision.key or "generic"
+
+    bank_path = Path(__file__).resolve().parent.parent / "data" / "offline_replies.json"
+    if bank_path.exists():
+        with bank_path.open("r", encoding="utf-8") as f:
+            bank = json.load(f)
+        topic_map = bank.get(topic, bank.get("generic", {}))
+        variants = topic_map.get(lang_key, topic_map.get("en", []))
+        if variants:
+            digest = int(hashlib.sha256(user_message.encode("utf-8")).hexdigest(), 16)
+            template = variants[digest % len(variants)]
+            return template.format(emotion=emotion or "stressed")
+
+    return (
+        f"I hear that you are feeling {emotion or 'stressed'} right now. "
+        "I am here to listen without judgment. What feels heaviest for you at this moment?"
+    )
+
+
+def _legacy_get_cbt_fallback_response(user_message: str, emotion: str) -> str:
     """Emits high-standard structured CBT guidance if all cloud LLMs are unreachable."""
     msg = user_message.lower()
     if any(k in msg for k in ["exam", "test", "marks", "grade", "padhai", "study"]):
@@ -490,14 +526,31 @@ def route_and_respond(
     history: Optional[List[Dict[str, str]]] = None,
     user_memory: str = "",
     is_crisis: bool = False,
-    crisis_response: str = ""
+    crisis_response: str = "",
+    route: str = "typed",
 ) -> Dict[str, Any]:
-    """Public interface for the neural orchestrator."""
+    """Public interface for the neural orchestrator. Always enforces safety.gate first."""
+    from modules.safety import gate
+
+    gate_res = gate(user_message, route=route)
+    if gate_res.flagged or is_crisis:
+        return {
+            "response": gate_res.response or crisis_response,
+            "model_used": "Safety Gate",
+            "emotion": emotion,
+            "latency_ms": 0.5,
+            "is_crisis": True,
+            "rule_id": gate_res.rule_id,
+            "kind": gate_res.kind,
+            "pathway_svg": None,
+            "pathway_type": None,
+        }
+
     return _orchestrator.orchestrate(
         user_message=user_message,
         emotion=emotion,
         history=history,
         user_memory=user_memory,
-        is_crisis=is_crisis,
-        crisis_response=crisis_response
+        is_crisis=False,
+        crisis_response="",
     )

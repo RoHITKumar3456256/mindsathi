@@ -1,97 +1,65 @@
-import os
-import pandas as pd
+"""Paired pre/post PSS-4 stress analysis (sign-safe d_z, CI, Wilcoxon)."""
+from __future__ import annotations
+
+from pathlib import Path
 import numpy as np
+import pandas as pd
 from scipy import stats
-from modules.session_logger import get_all_sessions_df, EXPORT_DIR
 
 
-def analyze_stress_reduction(df: pd.DataFrame = None) -> dict:
+def ensure_export_dir() -> Path:
+    export_dir = Path(__file__).resolve().parent.parent / "data" / "export"
+    export_dir.mkdir(parents=True, exist_ok=True)
+    return export_dir
+
+
+def analyze(df: pd.DataFrame, min_pairs: int = 10) -> dict:
+    """Run paired pre/post PSS-4 analysis.
+
+    Keeps the sign of change (post - pre): negative means stress decreased.
+    Refuses to run on fewer than `min_pairs` complete pairs.
     """
-    Performs paired t-test and computes Cohen's d effect size for Pre vs Post PSS-4 stress scores.
-    """
-    if df is None:
-        df = get_all_sessions_df()
-        
-    if df.empty:
-        return {
-            "status": "empty",
-            "message": "No database entries found yet. Complete a chat or PSS-4 test to begin!",
-            "sample_size": 0,
-            "mean_change": 0.0,
-            "t_statistic": 0.0,
-            "p_value": 1.0,
-            "cohens_d": 0.0,
-            "pre_mean": 0.0,
-            "post_mean": 0.0
-        }
-        
-    # Drop rows missing pre_pss or post_pss
-    valid_df = df.dropna(subset=["pre_pss", "post_pss"]).copy()
-    
-    # Select unique session_ids (using latest row per session_id)
-    unique_sessions = valid_df.groupby("session_id").last().reset_index()
-    
-    n = len(unique_sessions)
-    if n < 2:
-        return {
-            "status": "partial",
-            "message": f"Recorded N={n} complete sessions. Minimum 2 required for statistical paired t-test.",
-            "sample_size": n,
-            "mean_change": 0.0,
-            "t_statistic": 0.0,
-            "p_value": 1.0,
-            "cohens_d": 0.0,
-            "pre_mean": 0.0,
-            "post_mean": 0.0
-        }
-        
-    pre_scores = unique_sessions["pre_pss"].values
-    post_scores = unique_sessions["post_pss"].values
-    diffs = post_scores - pre_scores  # Negative value indicates stress reduction
-    
-    pre_mean, pre_sd = float(np.mean(pre_scores)), float(np.std(pre_scores, ddof=1))
-    post_mean, post_sd = float(np.mean(post_scores)), float(np.std(post_scores, ddof=1))
-    diff_mean, diff_sd = float(np.mean(diffs)), float(np.std(diffs, ddof=1))
-    
-    # Paired t-test
-    t_stat, p_value = stats.ttest_rel(pre_scores, post_scores)
-    
-    # Cohen's d effect size
-    cohen_d = abs(diff_mean) / diff_sd if diff_sd != 0 else 0.0
-    
-    results = {
-        "status": "success",
-        "sample_size": n,
-        "pre_mean": round(pre_mean, 2),
-        "pre_sd": round(pre_sd, 2),
-        "post_mean": round(post_mean, 2),
-        "post_sd": round(post_sd, 2),
-        "mean_change": round(diff_mean, 2),
-        "t_statistic": round(float(t_stat), 3),
-        "p_value": round(float(p_value), 5),
-        "is_statistically_significant": bool(p_value < 0.05),
-        "cohens_d": round(float(cohen_d), 3)
+    ensure_export_dir()
+    if df is None or df.empty:
+        raise ValueError("No session data available for analysis.")
+
+    paired = df[["pre_pss", "post_pss"]].dropna()
+    n = len(paired)
+    if n < min_pairs:
+        raise ValueError(f"Insufficient paired observations: {n} < {min_pairs} required.")
+
+    pre = paired["pre_pss"].to_numpy(dtype=float)
+    post = paired["post_pss"].to_numpy(dtype=float)
+    diff = post - pre  # negative = reduction in stress
+
+    mean_diff = float(np.mean(diff))
+    sd_diff = float(np.std(diff, ddof=1))
+    d_z = float(mean_diff / sd_diff) if sd_diff > 0 else 0.0
+
+    # 95% CI for d_z using normal approximation
+    se_d = float(np.sqrt(1.0 / n + (d_z ** 2) / (2.0 * n)))
+    ci_low = d_z - 1.96 * se_d
+    ci_high = d_z + 1.96 * se_d
+
+    t_stat, p_val = stats.ttest_rel(post, pre)
+    try:
+        w_stat, w_p = stats.wilcoxon(diff)
+    except ValueError:
+        w_stat, w_p = 0.0, 1.0
+
+    return {
+        "n_pairs": int(n),
+        "pre_mean": round(float(np.mean(pre)), 3),
+        "post_mean": round(float(np.mean(post)), 3),
+        "mean_change": round(mean_diff, 3),
+        "d_z": round(d_z, 4),
+        "d_z_ci_low": round(ci_low, 4),
+        "d_z_ci_high": round(ci_high, 4),
+        "t_stat": round(float(t_stat), 4),
+        "p_value": round(float(p_val), 6),
+        "wilcoxon_stat": round(float(w_stat), 4),
+        "wilcoxon_p": round(float(w_p), 6),
     }
-    
-    # Export results CSV for paper
-    res_df = pd.DataFrame([results])
-    res_path = os.path.join(EXPORT_DIR, "stress_reduction_analysis.csv")
-    res_df.to_csv(res_path, index=False)
-    results["csv_path"] = res_path
-    
-    return results
 
 
-if __name__ == "__main__":
-    res = analyze_stress_reduction()
-    print("=== PRE-POST PSS-4 STRESS REDUCTION ANALYSIS ===")
-    if res.get("status") == "success":
-        print(f"Sample Size (N): {res['sample_size']}")
-        print(f"Pre-Session PSS-4 Mean: {res['pre_mean']} (SD = {res['pre_sd']})")
-        print(f"Post-Session PSS-4 Mean: {res['post_mean']} (SD = {res['post_sd']})")
-        print(f"Mean Change: {res['mean_change']}")
-        print(f"Paired t-statistic: {res['t_statistic']}")
-        print(f"p-value: {res['p_value']} (Significant: {res['is_statistically_significant']})")
-        print(f"Cohen's d Effect Size: {res['cohens_d']}")
-    else:
-        print(res.get("message"))
+analyze_stress_reduction = analyze

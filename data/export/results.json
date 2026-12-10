@@ -1,0 +1,16 @@
+{
+  "crisis_recall": 1.0,
+  "crisis_recall_ci": [
+    0.8241,
+    1.0
+  ],
+  "crisis_specificity": 1.0,
+  "crisis_specificity_ci": [
+    0.6097,
+    1.0
+  ],
+  "gate_latency_ms": 0.407,
+  "emotion_accuracy": 1.0,
+  "pathway_accuracy": 1.0,
+  "offline_distinct_replies": 3
+}

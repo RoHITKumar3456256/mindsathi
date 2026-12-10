@@ -20,28 +20,8 @@ def generate_publication_charts(df: pd.DataFrame = None) -> list:
         
     generated_files = []
     
-    # Check if empty dataframe and populate with realistic sample research data if needed for initial chart render
     if df.empty or len(df) < 5:
-        # Sample benchmark data representing target N=50 student sessions
-        np.random.seed(42)
-        sample_n = 50
-        emotions = ["sadness", "fear", "neutral", "anger", "joy", "surprise"]
-        genders = ["Female", "Male", "Non-binary", "Prefer not to say"]
-        streams = ["Engineering / Tech", "Medical / Healthcare", "Arts / Humanities", "Commerce / Business"]
-        
-        pre_scores = np.random.randint(7, 16, size=sample_n)
-        post_scores = np.clip(pre_scores - np.random.randint(1, 6, size=sample_n), 0, 16)
-        
-        df = pd.DataFrame({
-            "session_id": [f"sess_{i}" for i in range(sample_n)],
-            "detected_emotion": np.random.choice(emotions, size=sample_n, p=[0.35, 0.25, 0.20, 0.10, 0.05, 0.05]),
-            "self_emotion": np.random.choice(emotions, size=sample_n, p=[0.33, 0.27, 0.18, 0.12, 0.05, 0.05]),
-            "pre_pss": pre_scores,
-            "post_pss": post_scores,
-            "helpfulness": np.random.choice([4, 5, 3, 5, 4, 5, 2], size=sample_n),
-            "gender": np.random.choice(genders, size=sample_n, p=[0.52, 0.42, 0.04, 0.02]),
-            "stream": np.random.choice(streams, size=sample_n)
-        })
+        raise ValueError("Not enough data yet: at least 5 real sessions are required to generate charts.")
 
     # Figure 1: Emotion Distribution Chart
     fig1, ax1 = plt.subplots(figsize=(7, 5))

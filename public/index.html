@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindSaathi — Student Wellbeing Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --sidebar: #111319;
+      --surface: #161922;
+      --surface-hover: #1c202b;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #818cf8;
+      --danger: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 4px 6px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, #a5f3fc, #818cf8, #f472b6);
+    }
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 0.82rem;
+      width: 100%;
+      outline: none;
+    }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 10px;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 24px 32px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .hero {
+      max-width: 720px;
+      margin: 28px auto 0 auto;
+      width: 100%;
+      text-align: center;
+    }
+    .orb {
+      width: 78px; height: 78px;
+      margin: 0 auto 20px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #a5f3fc, #818cf8 45%, #f472b6 75%, #0b0d12 100%);
+      box-shadow: 0 0 40px rgba(129, 140, 248, 0.4), 0 0 80px rgba(244, 114, 182, 0.18);
+    }
+    .hero h1 {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    /* Chat Input */
+    .chat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+      text-align: left;
+    }
+    .chat-box textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: none;
+      outline: none;
+      min-height: 44px;
+    }
+    .chat-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .action-chips { display: flex; gap: 8px; }
+    .chip {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { color: var(--text); background: var(--surface-hover); }
+    .send-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 720px;
+      margin: 22px auto 0 auto;
+      width: 100%;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .card:hover { background: var(--surface-hover); border-color: rgba(255,255,255,0.16); }
+    .card h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 6px; }
+    .card p { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    /* Thread */
+    .thread {
+      max-width: 720px;
+      margin: 20px auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user { background: #1e2330; align-self: flex-end; max-width: 80%; }
+    .msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; max-width: 90%; }
+    .msg.crisis { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.45); }
+    .meta { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+    /* Views */
+    .view { display: none; max-width: 720px; margin: 16px auto; width: 100%; }
+    .view.active { display: block; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric-box .val { font-size: 1.25rem; font-weight: 600; margin-top: 4px; }
+    .metric-box .lbl { font-size: 0.74rem; color: var(--muted); }
+    select, input[type="range"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span> MindSaathi</div>
+    <input class="search-box" placeholder="Search chats..." />
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showView('home', this)">Home</button>
+      <button class="nav-btn" onclick="showView('pss4', this)">PSS-4 Stress Check</button>
+      <button class="nav-btn" onclick="showView('tam', this)">TAM Usability Survey</button>
+      <button class="nav-btn" onclick="showView('metrics', this)">Accuracy & Pipeline</button>
+    </nav>
+    <div class="sidebar-footer">
+      <strong>Crisis Helplines (24x7)</strong><br/>
+      Tele-MANAS: 14416<br/>
+      iCall (TISS): 9152987821
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <span class="pill">MindSaathi v1.1</span>
+      <span class="pill">Wellbeing screening, not a diagnosis</span>
+    </div>
+
+    <!-- HOME / CHAT VIEW -->
+    <section id="view-home" class="view active" style="max-width:100%;">
+      <div class="hero" id="hero-header">
+        <div class="orb"></div>
+        <h1>Good Evening, MindSaathi.</h1>
+        <p>Can I help you with anything?</p>
+      </div>
+
+      <div class="thread" id="chat-thread"></div>
+
+      <div class="chat-box">
+        <textarea id="chat-input" placeholder="Message MindSaathi in English or Hinglish..."></textarea>
+        <div class="chat-actions">
+          <div class="action-chips">
+            <button class="chip" onclick="quickPrompt('Help me with exam anxiety')">CBT Pathway</button>
+            <button class="chip" onclick="showView('pss4')">PSS-4 Check</button>
+          </div>
+          <button class="send-btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+
+      <div class="cards" id="feature-cards">
+        <div class="card" onclick="quickPrompt('Mujhe exam ki bahut tension ho rahi hai')">
+          <h3>Exam & Academic Stress</h3>
+          <p>Hinglish-ready CBT pathways for exam nerves, backlogs, and deadlines.</p>
+        </div>
+        <div class="card" onclick="showView('pss4')">
+          <h3>PSS-4 Stress Check</h3>
+          <p>Validated 4-item Perceived Stress Scale with state & monthly modes.</p>
+        </div>
+        <div class="card" onclick="showView('metrics')">
+          <h3>Accuracy & Pipeline</h3>
+          <p>Live crisis-gate, emotion, and pathway metrics from results.json.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PSS-4 VIEW -->
+    <section id="view-pss4" class="view">
+      <h2>PSS-4 Perceived Stress Scale</h2>
+      <div class="panel">
+        <label style="font-size:0.85rem;color:var(--muted);">Mode:
+          <select id="pss-mode">
+            <option value="state">State (in the last few minutes)</option>
+            <option value="validated">Validated (in the last month)</option>
+          </select>
+        </label>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;font-size:0.85rem;">
+          <div>1. Unable to control important things? <select id="p1"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+          <div>2. Confident handling personal problems? <select id="p2"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+          <div>3. Felt things were going your way? <select id="p3"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+          <div>4. Difficulties piling up too high? <select id="p4"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <button class="send-btn" style="margin-top:14px;" onclick="submitPSS4()">Calculate Score</button>
+        <div id="pss-result" style="margin-top:12px;font-size:0.9rem;"></div>
+      </div>
+    </section>
+
+    <!-- TAM SURVEY VIEW -->
+    <section id="view-tam" class="view">
+      <h2>TAM Usability Survey (1–7)</h2>
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px;font-size:0.85rem;">
+        <div>PU1: Helps me manage academic stress: <input type="range" id="pu1" min="1" max="7" value="6"></div>
+        <div>PU2: Understands Hinglish/English well: <input type="range" id="pu2" min="1" max="7" value="6"></div>
+        <div>PEU1: Easy to use without instructions: <input type="range" id="peu1" min="1" max="7" value="6"></div>
+        <div>PEU2: Navigation is clear: <input type="range" id="peu2" min="1" max="7" value="6"></div>
+        <button class="send-btn" style="align-self:flex-start;" onclick="submitTAM()">Submit Survey</button>
+        <div id="tam-result" style="font-size:0.85rem;color:#4ade80;"></div>
+      </div>
+    </section>
+
+    <!-- METRICS & PIPELINE VIEW -->
+    <section id="view-metrics" class="view">
+      <h2>How MindSaathi Works & Live Accuracy</h2>
+      <div class="panel" style="font-size:0.86rem;line-height:1.6;color:var(--muted);">
+        <strong style="color:var(--text);">Pipeline:</strong> Input → Text Normalisation (NFKC + Devanagari transliteration) → Bilingual Safety Gate (&lt; 1 ms, no text logged) → Language &amp; Emotion Detection → Pathway &amp; Hinglish Offline Orchestrator.
+        <div class="metrics-grid" id="metrics-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showView(name, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      if (btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      if (name === 'metrics') loadMetrics();
+    }
+
+    function quickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      sendChat();
+    }
+
+    async function sendChat() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = '';
+      document.getElementById('hero-header').style.display = 'none';
+      document.getElementById('feature-cards').style.display = 'none';
+
+      const thread = document.getElementById('chat-thread');
+      thread.innerHTML += `<div class="msg user">${msg}</div>`;
+
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: msg, route: 'typed'})
+      });
+      const data = await res.json();
+      const cls = data.is_crisis ? 'msg bot crisis' : 'msg bot';
+      const meta = data.is_crisis
+        ? `Safety Gate (${data.rule_id} · ${data.kind})`
+        : `Emotion: ${data.emotion} | Lang: ${data.language} | ${data.model_used}`;
+      thread.innerHTML += `<div class="${cls}">${data.response}<div class="meta">${meta}</div></div>`;
+    }
+
+    async function submitPSS4() {
+      const items = ['p1','p2','p3','p4'].map(id => parseInt(document.getElementById(id).value, 10));
+      const mode = document.getElementById('pss-mode').value;
+      const res = await fetch('/api/pss4', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({items, mode})
+      });
+      const data = await res.json();
+      document.getElementById('pss-result').innerText = `Score: ${data.total}/16 (${data.band}) — ${data.band_note}`;
+    }
+
+    async function submitTAM() {
+      const scores = {
+        PU1: parseInt(document.getElementById('pu1').value, 10),
+        PU2: parseInt(document.getElementById('pu2').value, 10),
+        PEU1: parseInt(document.getElementById('peu1').value, 10),
+        PEU2: parseInt(document.getElementById('peu2').value, 10),
+      };
+      await fetch('/api/tam', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({participant_id: 'web_user', scores})
+      });
+      document.getElementById('tam-result').innerText = 'Saved to data/export/tam_responses.csv';
+    }
+
+    async function loadMetrics() {
+      const res = await fetch('/api/metrics');
+      const d = await res.json();
+      document.getElementById('metrics-grid').innerHTML = `
+        <div class="metric-box"><div class="lbl">Crisis Recall</div><div class="val">${(d.crisis_recall*100).toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="lbl">Specificity</div><div class="val">${(d.crisis_specificity*100).toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="lbl">Emotion Acc</div><div class="val">${(d.emotion_accuracy*100).toFixed(1)}%</div></div>
+        <div class="metric-box"><div class="lbl">Pathway Acc</div><div class="val">${(d.pathway_accuracy*100).toFixed(1)}%</div></div>
+      `;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "exam": {
+    "en": [
+      "I can sense the {emotion} you are carrying around your exams right now. Breaking your syllabus into one 25-minute block can make it feel much more manageable. Which single topic feels easiest to start with?",
+      "Exams in college can bring a lot of {emotion}, especially when everything piles up at once. Taking three slow breaths before opening your notes can reset your focus. What is the one paper worrying you most today?",
+      "Feeling {emotion} before an exam is completely understandable when the pressure is high. Let us focus on just the next small step rather than the whole semester. How much time do you have before your next test?"
+    ],
+    "hinglish": [
+      "Mujhe lag raha hai ki exams ko lekar aapko kaafi {emotion} feel ho raha hai. Ek saath pura syllabus dekhne ke bajaye sirf ek 25-minute ka chhota target rakhein. Aaj sabse pehle kaunsa topic uthana aasan rahega?",
+      "Exam ke time {emotion} hona bilkul natural hai, yaar. Thoda paani pi kar 3 gehri saans lein aur ek chhote chapter se shuru karein. Abhi kis subject ki tension sabse zyada hai?",
+      "Padhai aur marks ke pressure mein {emotion} lagna samajh aata hai. Apni worth ek exam se mat naapiye, bas agle ek ghante ka plan banate hain. Aapka agla exam kab hai?"
+    ]
+  },
+  "anxiety": {
+    "en": [
+      "It sounds like you are feeling {emotion} right now, and I am here to sit with you through it. Try noticing five things you can see around your room to ground yourself. What triggered this feeling just now?",
+      "When {emotion} hits hard, your body acts like there is an emergency even when you are safe. Slowing your exhale to be longer than your inhale can help calm your nerves. Would you like to try a quick grounding step together?",
+      "Carrying {emotion} on your own can feel exhausting. You do not have to figure everything out in this exact minute. What is weighing on your mind the most right now?"
+    ],
+    "hinglish": [
+      "Lagta hai abhi aapko kaafi {emotion} aur ghabrahat feel ho rahi hai. Apne aas-paas ki 5 cheezein dekhein aur unke naam mann mein dohraayein, isse dimag thoda shaant hoga. Kya baat aapko sabse zyada pareshan kar rahi hai?",
+      "Jab {emotion} badh jaaye toh ek minute ruk kar lambi saans chhodna kaafi madad karta hai. Aap akela feel mat karein, main yahin hoon. Yeh ghabrahat kab se shuru hui?",
+      "Itni {emotion} ke saath din nikalna mushkil hota hai. Abhi sab kuch ek saath solve karne ki zaroorat nahi hai. Kya aap batana chahenge ki abhi mann mein kya chal raha hai?"
+    ]
+  },
+  "career": {
+    "en": [
+      "Navigating placements and future plans can bring real {emotion}. Remember that one interview or application does not define your whole path. What part of your career plan feels most stuck right now?",
+      "It makes total sense to feel {emotion} when comparing yourself with peers during placement season. Focusing on one skill or project this week can restore your momentum. Which role or field are you aiming for?",
+      "Feeling {emotion} about your career is very common among college students. Let us break the big picture into one small action for today. Have you updated your resume or talked to a senior recently?"
+    ],
+    "hinglish": [
+      "Placements aur career ko lekar {emotion} hona aajkal har student ke saath hota hai. Ek rejection ya delay aapki poori capability तय nahi karta. Abhi career mein kis cheez ko lekar sabse zyada confusion hai?",
+      "Dost jab aage badhte dikhte hain toh {emotion} lagna natural hai. Par sabka timeline alag hota hai, bas aaj ek chhota step lijiye. Aap kis field ya role mein jaana chahte hain?",
+      "Future ki tension mein {emotion} feel karna samajh aata hai. Chaliye aaj sirf ek skill ya resume point par focus karte hain. Kya aapne kisi senior ya mentor se baat ki hai?"
+    ]
+  },
+  "sleep": {
+    "en": [
+      "Not getting proper rest can amplify {emotion} and make every problem look bigger. Putting your phone away 30 minutes before bed can give your mind space to unwind. What time did you finally fall asleep last night?",
+      "When your mind keeps racing at night, it is easy to feel {emotion}. Writing tomorrow's worries down on paper can signal to your brain that it can rest now. What thoughts keep you awake?",
+      "Dealing with {emotion} while exhausted is really tough. A warm glass of water and dim lights might help your body settle tonight. How many nights has your sleep been disturbed?"
+    ],
+    "hinglish": [
+      "Neend poori na hone se {emotion} aur badh jaati hai aur har cheez bhaari lagti hai. Sone se 30 minute pehle phone side rakhne ki koshish karein. Kal raat aap kitne baje so paaye the?",
+      "Raat ko jab dimag nahi rukta toh {emotion} hona aam baat hai. Apne kal ke kaam ek kagaz par likh dein taaki dimag halka ho sake. Raat mein kaunse khayal neend kharab karte hain?",
+      "Thakan aur {emotion} ke saath agla din nikalna mushkil hota hai. Aaj raat thoda jaldi lights dim karke aaram karne ka try karein. Yeh sleep problem kab se chal rahi hai?"
+    ]
+  },
+  "relationship": {
+    "en": [
+      "Conflicts with friends, family, or partners can leave you feeling {emotion}. Your feelings are valid, even if the other person does not see it right now. Who is involved in what happened?",
+      "It hurts to feel {emotion} because of someone you care about. Taking a short pause before replying can protect your peace of mind. Do you feel comfortable sharing what was said?",
+      "Feeling {emotion} about family expectations or relationships is something many students go through. You deserve to be heard with patience. What do you wish they understood about you?"
+    ],
+    "hinglish": [
+      "Gharwalon ya doston ke saath kisi baat par {emotion} lagna dil ko bhaari kar deta hai. Aapki feelings valid hain, chahe saamne wala abhi na samjhe. Kis ke saath aur kya baat hui hai?",
+      "Jab kisi apne ki wajah se {emotion} feel ho toh turant react karne ke bajaye thoda rukna behtar hota hai. Aap apni pace se bata sakte hain. Kya hua tha exact?",
+      "Family expectations ya relationships mein {emotion} hona bahut common hai. Aap chahte hain ki koi bina judge kiye sune. Aap unhe kya samjhana chahte hain?"
+    ]
+  },
+  "motivation": {
+    "en": [
+      "Feeling {emotion} and unable to start is often a sign of mental overload, not laziness. Try committing to just five minutes on one tiny task. What is the smallest step you could take today?",
+      "When {emotion} drains your energy, big goals feel impossible. Give yourself credit for showing up and checking in right now. What usually helps you get unstuck?",
+      "It is okay to have low-energy days where {emotion} takes over. You do not need a perfect routine today, just one gentle win. What is one thing you would feel good finishing?"
+    ],
+    "hinglish": [
+      "Jab kaam shuru karne ka mann na kare aur {emotion} lage, toh woh aalas nahi balki mental thakan hoti hai. Sirf 5 minute ke liye ek chhota kaam try karein. Aaj sabse chhota step kya ho sakta hai?",
+      "Itni {emotion} mein bade targets mushkil lagte hain, par aapne yahan baat karke ek achha step liya hai. Aam taur par aapko focus wapas laane mein kya madad karta hai?",
+      "Har din 100% productive hona zaroori nahi hai, kabhi-kabhi {emotion} bhi aati hai. Aaj bas ek chhoti si jeet kaafi hai. Aaj aap kya ek kaam poora karna chahenge?"
+    ]
+  },
+  "mindfulness": {
+    "en": [
+      "Taking a moment to pause when you feel {emotion} is a strong step. Try inhaling for four seconds and exhaling slowly for six. How does your body feel right now?",
+      "When {emotion} clouds your head, bringing attention to your breath can create a little breathing room. Notice where you are holding tension in your shoulders or jaw. Would you like a short breathing cue?",
+      "Even two minutes of quiet breathing can soften {emotion}. You do not have to force your thoughts away, just let them pass like clouds. What helps you feel most grounded?"
+    ],
+    "hinglish": [
+      "Jab {emotion} lage toh 2 minute ruk kar saans par dhyan dena kaafi sukoon deta hai. 4 second saans lein aur 6 second mein dheere chhodein. Abhi aapke body mein kahan tension lag rahi hai?",
+      "Mann mein {emotion} ho toh khud par sakhti mat karein, bas apni saans ko dekhein. Kandhon ko dheela chhodein aur paani piyein. Kya aap ek chhota breathing exercise try karna chahenge?",
+      "Thodi der shaanti se baithne se {emotion} halka ho sakta hai. Vicharon ko rokne ki koshish mat karein, bas unhe guzarne dein. Aapko sabse zyada shaanti kis cheez se milti hai?"
+    ]
+  },
+  "generic": {
+    "en": [
+      "Thank you for sharing that with me; I can hear the {emotion} in what you wrote. I am here to listen without judgment. What feels heaviest for you right now?",
+      "It takes courage to put {emotion} into words, especially when college life feels demanding. We can take this one step at a time. What would be most helpful to talk through first?",
+      "I hear that you are going through a {emotion} moment right now. You do not have to carry all of it alone. What happened today that brought this up?",
+      "That sounds like a lot to hold, and feeling {emotion} makes complete sense. Take your time—I am listening. What is on your mind?"
+    ],
+    "hinglish": [
+      "Apni baat share karne ke liye shukriya; aapke message mein {emotion} saaf mehsoos ho rahi hai. Main bina kisi judgment ke aapki baat sunne ke liye hoon. Abhi sabse zyada kya pareshan kar raha hai?",
+      "College life ke beech {emotion} ko shabdon mein kehna aasaan nahi hota. Hum isse ek-ek kadam karke samajh sakte hain. Sabse pehle aap kis baare mein baat karna chahenge?",
+      "Samajh sakta hoon ki abhi aap {emotion} feel kar rahe hain. Aapko yeh sab akele nahi jhelna hai. Aaj aisa kya hua jisse aapko aisa laga?",
+      "Yeh kaafi bhaari lag raha hai, aur aise mein {emotion} hona bilkul samajh aata hai. Aaram se bataiye, main sun raha hoon. Mann mein kya chal raha hai?"
+    ]
+  }
+}
