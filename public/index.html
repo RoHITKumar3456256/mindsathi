@@ -295,6 +295,7 @@
     <input class="search-box" id="search-chats" placeholder="Search chat history..." oninput="filterHistory(this.value)" />
     <nav class="nav">
       <button class="nav-btn active" onclick="showView('home', this)">Home</button>
+      <button class="nav-btn" onclick="showView('dashboard', this)">Dashboard &amp; Tools</button>
       <button class="nav-btn" onclick="showView('pss4', this)">PSS-4 Stress Check</button>
       <button class="nav-btn" onclick="showView('tam', this)">TAM Usability Survey</button>
       <button class="nav-btn" onclick="showView('metrics', this)">Accuracy & Pipeline</button>
@@ -350,6 +351,33 @@
         <div class="card" onclick="showView('metrics')">
           <h3>Accuracy & Pipeline</h3>
           <p>Live crisis-gate, emotion, and pathway metrics from results.json.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD & TOOLS VIEW -->
+    <section id="view-dashboard" class="view">
+      <h2>Student Wellbeing Dashboard</h2>
+      <div class="panel">
+        <div style="font-size:0.9rem;font-weight:600;margin-bottom:6px;">Your PSS-4 History</div>
+        <div id="dash-pss-history" style="font-size:0.84rem;color:var(--muted);">Not enough data yet — complete a PSS-4 Stress Check to track your trend.</div>
+      </div>
+      <div class="panel">
+        <div style="font-size:0.9rem;font-weight:600;margin-bottom:8px;">4-7-8 Guided Breathing</div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Calm exam nerves or panic in 19 seconds: Inhale 4s · Hold 7s · Exhale 8s.</p>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <button class="send-btn" onclick="startBreathing()">Start 4-7-8 Cycle</button>
+          <span id="breath-status" style="font-size:0.88rem;color:var(--accent);font-weight:500;">Ready</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div style="font-size:0.9rem;font-weight:600;margin-bottom:8px;">5-4-3-2-1 Sensory Grounding</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:var(--muted);">
+          <label><input type="checkbox"> 5 things you can see around you</label>
+          <label><input type="checkbox"> 4 things you can physically touch</label>
+          <label><input type="checkbox"> 3 things you can hear right now</label>
+          <label><input type="checkbox"> 2 things you can smell</label>
+          <label><input type="checkbox"> 1 thing you can taste (or take a sip of water)</label>
         </div>
       </div>
     </section>
@@ -472,6 +500,23 @@
       }
       document.querySelector('.sidebar').classList.remove('open');
       if (name === 'metrics') loadMetrics();
+      if (name === 'dashboard') renderDashboard();
+    }
+
+    function renderDashboard() {
+      const scores = JSON.parse(localStorage.getItem('ms_pss_scores') || '[]');
+      const el = document.getElementById('dash-pss-history');
+      el.innerHTML = scores.length
+        ? scores.map(s => `<div style="padding:4px 0;border-bottom:1px solid var(--border);">${s.time}: <strong>${s.total}/16</strong> (${s.band}, ${s.mode})</div>`).join('')
+        : 'Not enough data yet — complete a PSS-4 Stress Check to track your trend.';
+    }
+
+    function startBreathing() {
+      const el = document.getElementById('breath-status');
+      el.innerText = 'Inhale slowly (4s)...';
+      setTimeout(() => { el.innerText = 'Hold breath (7s)...'; }, 4000);
+      setTimeout(() => { el.innerText = 'Exhale gently (8s)...'; }, 11000);
+      setTimeout(() => { el.innerText = 'Cycle complete — notice how you feel.'; }, 19000);
     }
 
     function quickPrompt(text) {
@@ -513,6 +558,9 @@
         body: JSON.stringify({items, mode})
       });
       const data = await res.json();
+      const scores = JSON.parse(localStorage.getItem('ms_pss_scores') || '[]');
+      scores.unshift({ time: new Date().toLocaleTimeString(), total: data.total, band: data.band, mode: data.mode });
+      localStorage.setItem('ms_pss_scores', JSON.stringify(scores.slice(0, 10)));
       document.getElementById('pss-result').innerText = `Score: ${data.total}/16 (${data.band}) — ${data.band_note}`;
     }
 
