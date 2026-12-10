@@ -107,9 +107,15 @@ def pss4(req: PSS4Request) -> dict[str, Any]:
 
 @app.post("/api/tam")
 def tam(req: TAMRequest) -> dict[str, str]:
-    TAM_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
-    exists = TAM_CSV_PATH.exists()
-    with TAM_CSV_PATH.open("a", newline="", encoding="utf-8") as f:
+    try:
+        TAM_CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tam_path = TAM_CSV_PATH
+    except OSError:
+        tmp_dir = Path("/tmp/mindsathi_export")
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        tam_path = tmp_dir / "tam_responses.csv"
+    exists = tam_path.exists()
+    with tam_path.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if not exists:
             writer.writerow(["time", "participant_id", "item_id", "value"])

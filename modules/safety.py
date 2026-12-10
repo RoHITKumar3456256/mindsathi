@@ -24,9 +24,15 @@ class GateResult:
 
 def _log_crisis_event(route: str, rule_id: str | None) -> None:
     """Log crisis flag with route, timestamp, and rule_id. Never stores message text."""
-    _LOG_DIR.mkdir(parents=True, exist_ok=True)
-    file_exists = _CRISIS_LOG_PATH.exists()
-    with _CRISIS_LOG_PATH.open("a", newline="", encoding="utf-8") as f:
+    try:
+        _LOG_DIR.mkdir(parents=True, exist_ok=True)
+        log_path = _CRISIS_LOG_PATH
+    except OSError:
+        tmp_dir = Path("/tmp/mindsathi_export")
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        log_path = tmp_dir / "crisis_events.csv"
+    file_exists = log_path.exists()
+    with log_path.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if not file_exists:
             writer.writerow(["time", "route", "rule_id"])

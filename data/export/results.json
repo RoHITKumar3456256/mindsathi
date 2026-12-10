@@ -9,7 +9,7 @@
     0.6097,
     1.0
   ],
-  "gate_latency_ms": 0.407,
+  "gate_latency_ms": 0.327,
   "emotion_accuracy": 1.0,
   "pathway_accuracy": 1.0,
   "offline_distinct_replies": 3

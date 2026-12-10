@@ -1,7 +1,8 @@
 # 🧠 MindSaathi (माइंड साथी) — AI Mental Health Chatbot
 
+> **Live App:** https://mindsathi.vercel.app  
 > **Design, Build, and Evaluation of a Culturally-Adapted AI Mental Health Support System for Indian College Students**  
-> *Project + Research Paper Implementation (Compliant with SRD v1.0 & PRD v1.0 specifications)*
+> *Project + Research Paper Implementation (Compliant with MindSaathi v1.1 PRD & SRD)*
 
 ---
 

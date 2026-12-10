@@ -264,13 +264,16 @@
 <body>
   <aside class="sidebar">
     <div class="brand"><span class="brand-dot"></span> MindSaathi</div>
-    <input class="search-box" placeholder="Search chats..." />
+    <button class="nav-btn active" style="background:rgba(129,140,248,0.14);color:#c7d2fe;text-align:center;" onclick="newChat()">+ New Session</button>
+    <input class="search-box" id="search-chats" placeholder="Search chat history..." oninput="filterHistory(this.value)" />
     <nav class="nav">
       <button class="nav-btn active" onclick="showView('home', this)">Home</button>
       <button class="nav-btn" onclick="showView('pss4', this)">PSS-4 Stress Check</button>
       <button class="nav-btn" onclick="showView('tam', this)">TAM Usability Survey</button>
       <button class="nav-btn" onclick="showView('metrics', this)">Accuracy & Pipeline</button>
     </nav>
+    <div style="font-size:0.72rem;color:var(--muted);padding:4px 6px;text-transform:uppercase;letter-spacing:0.04em;">Recent History</div>
+    <div id="history-list" style="display:flex;flex-direction:column;gap:4px;overflow-y:auto;max-height:160px;"></div>
     <div class="sidebar-footer">
       <strong>Crisis Helplines (24x7)</strong><br/>
       Tele-MANAS: 14416<br/>
@@ -365,7 +368,64 @@
     </section>
   </main>
 
+  <!-- WELCOME / SIGNUP MODAL -->
+  <div id="welcome-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:50;align-items:center;justify-content:center;">
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:400px;width:90%;text-align:center;">
+      <div class="orb" style="width:56px;height:56px;margin-bottom:14px;"></div>
+      <h2 style="font-size:1.3rem;margin-bottom:6px;">Welcome to MindSaathi</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">A culturally-adapted mental health &amp; stress companion for Indian college students.</p>
+      <input id="student-name" class="search-box" placeholder="Your first name (or nickname)" style="margin-bottom:10px;padding:10px;" />
+      <input id="student-college" class="search-box" placeholder="College / Branch (optional)" style="margin-bottom:14px;padding:10px;" />
+      <button class="send-btn" style="width:100%;padding:10px;" onclick="saveStudent()">Continue to MindSaathi</button>
+    </div>
+  </div>
+
   <script>
+    function initUser() {
+      const name = localStorage.getItem('ms_name');
+      if (!name) {
+        document.getElementById('welcome-modal').style.display = 'flex';
+      } else {
+        document.querySelector('#hero-header h1').innerText = `Good Evening, ${name}.`;
+      }
+      renderHistory();
+    }
+
+    function saveStudent() {
+      const name = document.getElementById('student-name').value.trim() || 'Friend';
+      localStorage.setItem('ms_name', name);
+      document.querySelector('#hero-header h1').innerText = `Good Evening, ${name}.`;
+      document.getElementById('welcome-modal').style.display = 'none';
+    }
+
+    function saveToHistory(msg) {
+      const hist = JSON.parse(localStorage.getItem('ms_history') || '[]');
+      if (!hist.includes(msg)) {
+        hist.unshift(msg);
+        localStorage.setItem('ms_history', JSON.stringify(hist.slice(0, 20)));
+      }
+      renderHistory();
+    }
+
+    function renderHistory(filter = '') {
+      const hist = JSON.parse(localStorage.getItem('ms_history') || '[]');
+      const list = document.getElementById('history-list');
+      const items = hist.filter(h => h.toLowerCase().includes(filter.toLowerCase()));
+      list.innerHTML = items.length
+        ? items.map(h => `<button class="nav-btn" style="font-size:0.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" onclick="quickPrompt('${h.replace(/'/g, "\\'")}')">${h}</button>`).join('')
+        : '<div style="font-size:0.75rem;color:var(--muted);padding:4px 6px;">No chats yet</div>';
+    }
+
+    function filterHistory(val) { renderHistory(val); }
+
+    function newChat() {
+      document.getElementById('chat-thread').innerHTML = '';
+      document.getElementById('hero-header').style.display = 'block';
+      document.getElementById('feature-cards').style.display = 'grid';
+      showView('home');
+    }
+
+    window.addEventListener('DOMContentLoaded', initUser);
     function showView(name, btn) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + name).classList.add('active');
@@ -391,6 +451,7 @@
 
       const thread = document.getElementById('chat-thread');
       thread.innerHTML += `<div class="msg user">${msg}</div>`;
+      saveToHistory(msg);
 
       const res = await fetch('/api/chat', {
         method: 'POST',
