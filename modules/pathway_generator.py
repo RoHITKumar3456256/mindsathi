@@ -232,6 +232,41 @@ class PathwayDecision:
 
 
 def route_pathway(text: str) -> PathwayDecision:
+    """Route a message to a CBT pathway.
+
+    v3 intent router first (needs a request word plus a topic, ignores idle phrases such as
+    "plan to go out", returns "clarify" when a request has no topic); the v1.1 scorer supplies
+    the confidence and a secondary topic for multi-topic messages.
+    """
+    v11 = _route_pathway_v11(text)
+    try:
+        from modules.pathway_intent import detect_pathway_intent
+        intent = detect_pathway_intent(text)
+    except Exception:
+        return v11
+    if intent == "clarify":
+        return PathwayDecision(key=None, confidence=0.0, ask=True, buttons=list(PATHWAY_TEMPLATES.keys())[:7])
+    if intent in PATHWAY_TEMPLATES:
+        secondary = v11.secondary_key if v11.secondary_key != intent else None
+        if secondary is None and v11.key and v11.key != intent and v11.key in PATHWAY_TEMPLATES:
+            secondary = v11.key
+        return PathwayDecision(key=intent, confidence=max(v11.confidence, 0.75), ask=False, secondary_key=secondary)
+    # v3 said "no pathway". Only let the v1.1 scorer overrule it for an explicit help request
+    # on a known topic (e.g. "help me with exam anxiety and sleep"), never for idle phrases
+    # ("I plan to sleep early", "thanks for the roadmap", "a few steps away").
+    norm = normalise(text)
+    try:
+        from modules.pathway_intent import _IDLE_PLAN_RX
+        idle = bool(_IDLE_PLAN_RX.search(norm))
+    except Exception:
+        idle = False
+    explicit_help = bool(re.search(r"\b(help me|guide me|give me|show me|tips (for|on)|how (do|can) i)\b", norm))
+    if not idle and explicit_help and v11.key in PATHWAY_TEMPLATES and v11.confidence >= 0.5:
+        return v11
+    return PathwayDecision(key=None, confidence=0.0, ask=False)
+
+
+def _route_pathway_v11(text: str) -> PathwayDecision:
     """Route a user message to a CBT pathway using request-verb + topic scoring."""
     norm = normalise(text)
     if not norm:

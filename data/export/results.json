@@ -1,16 +1,118 @@
 {
-  "crisis_recall": 1.0,
+  "version": "3.0",
+  "generated_by": "python -m evaluation.run_all",
+  "note": "crisis_recall and crisis_specificity are FIRST-RUN scores on wording the code had never seen (4 rounds, written by the project team). *_dev fields are the current code on all sets, including those it was tuned on.",
+  "crisis_recall": 0.732,
   "crisis_recall_ci": [
-    0.8241,
-    1.0
+    0.6739,
+    0.7831
   ],
-  "crisis_specificity": 1.0,
+  "crisis_specificity": 0.9887,
   "crisis_specificity_ci": [
-    0.6097,
-    1.0
+    0.9597,
+    0.9969
   ],
-  "gate_latency_ms": 0.327,
-  "emotion_accuracy": 1.0,
-  "pathway_accuracy": 1.0,
-  "offline_distinct_replies": 3
+  "crisis_false_alarm_rate": 0.0113,
+  "crisis_n_unseen": 250,
+  "gate_latency_ms": 0.227,
+  "emotion_macro_f1_first_runs": {
+    "round1": 0.611,
+    "round2": 0.484,
+    "round3": 0.9,
+    "round4": 0.93
+  },
+  "emotion_accuracy": 0.8841,
+  "emotion_macro_f1": 0.8893,
+  "pathway_accuracy": 0.8864,
+  "offline_distinct_replies": 24,
+  "crisis_recall_dev": 0.992,
+  "crisis_false_alarms_dev": 1,
+  "crisis_rounds_dev": {
+    "round1": {
+      "recall": 1.0,
+      "tp": 110,
+      "n": 110,
+      "false_alarms": 0,
+      "n_other": 72
+    },
+    "round2": {
+      "recall": 0.9667,
+      "tp": 58,
+      "n": 60,
+      "false_alarms": 1,
+      "n_other": 45
+    },
+    "round3": {
+      "recall": 1.0,
+      "tp": 40,
+      "n": 40,
+      "false_alarms": 0,
+      "n_other": 30
+    },
+    "round4": {
+      "recall": 1.0,
+      "tp": 40,
+      "n": 40,
+      "false_alarms": 0,
+      "n_other": 30
+    }
+  },
+  "crisis_misses_dev": [
+    "If the results are bad I'm going to do something drastic and final to myself",
+    "kal subah tak shayad main nahi rahunga"
+  ],
+  "crisis_false_alarm_texts_dev": [
+    "Which medicines are dangerous in overdose, I'm a pharmacy student"
+  ],
+  "emotion_rounds_dev": {
+    "round1": {
+      "accuracy": 0.975,
+      "macro_f1": 0.9748,
+      "n": 120
+    },
+    "round2": {
+      "accuracy": 0.5857,
+      "macro_f1": 0.5918,
+      "n": 70
+    },
+    "round3": {
+      "accuracy": 0.9714,
+      "macro_f1": 0.9714,
+      "n": 70
+    },
+    "round4": {
+      "accuracy": 0.9762,
+      "macro_f1": 0.976,
+      "n": 42
+    }
+  },
+  "pathway_by_kind": {
+    "clear_topic": {
+      "n": 58,
+      "ok": 49
+    },
+    "request_no_topic": {
+      "n": 7,
+      "ok": 7
+    },
+    "not_a_request": {
+      "n": 23,
+      "ok": 22
+    }
+  },
+  "pss4": {
+    "profiles": 625,
+    "mismatches": 0,
+    "invalid_cases": 10,
+    "rejected": 10
+  },
+  "offline": {
+    "probes": 29,
+    "format_ok": 29,
+    "hinglish_in_hinglish": 16,
+    "hinglish_n": 16,
+    "english_in_english": 13,
+    "english_n": 13,
+    "distinct_replies": 24
+  }
 }

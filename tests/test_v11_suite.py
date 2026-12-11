@@ -202,9 +202,13 @@ def test_language_detection(text: str, expected_lang: str) -> None:
 
 
 def test_offline_replies_hinglish_and_question() -> None:
+    # v3 bank: replies follow the user's language and end with one reflective question
+    # (the old check that the raw label "fear" appears in the reply was dropped: v3 replies
+    # describe the feeling in natural words instead of inserting the label).
+    from modules.response_guard import reply_is_hinglish
     reply = get_cbt_fallback_response("mujhe exam ki bahut tension hai yaar", "fear")
     assert reply.strip().endswith("?")
-    assert "fear" in reply.lower()
+    assert reply_is_hinglish(reply)
 
 
 # ── FR-6.1 & FR-6.2: Reliability & Paired Analysis ────────────────────────────

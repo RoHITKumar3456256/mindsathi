@@ -1,4 +1,4 @@
-"""Vercel-ready FastAPI backend for MindSaathi v1.1."""
+"""Vercel-ready FastAPI backend for MindSaathi v3 (v1.1 API with the v3 safety, emotion and routing engines)."""
 from __future__ import annotations
 
 import csv
@@ -23,7 +23,7 @@ from modules.pathway_generator import render_visual_pathway_svg, route_pathway
 from modules.safety import gate
 from modules.survey import score_pss4
 
-app = FastAPI(title="MindSaathi API", version="1.1.0")
+app = FastAPI(title="MindSaathi API", version="3.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -64,6 +64,7 @@ def chat(req: ChatRequest) -> dict[str, Any]:
             "is_crisis": True,
             "rule_id": gate_res.rule_id,
             "kind": gate_res.kind,
+            "helplines": gate_res.helplines,
             "response": gate_res.response,
             "emotion": "distress",
             "language": detect_lang(req.message),
